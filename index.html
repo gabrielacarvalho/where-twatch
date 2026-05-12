@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WheretWatch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+```
+:root {
+  --bg: #0b0a08;
+  --surface: rgba(26,22,14,0.88);
+  --surface2: #221e10;
+  --border: #3a3018;
+  --accent: #f07820;
+  --accent2: #c75e10;
+  --text: #f0f0f0;
+  --muted: #888;
+  --radius: 12px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── POSTER BACKGROUND ── */
+#bg-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+#bg-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(12,10,10,0.75) 0%,
+    rgba(12,10,10,0.60) 40%,
+    rgba(12,10,10,0.75) 100%
+  );
+}
+
+.bg-row {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  will-change: transform;
+}
+
+.bg-row:nth-child(odd)  { animation: scrollLeft  40s linear infinite; }
+.bg-row:nth-child(even) { animation: scrollRight 44s linear infinite; }
+
+@keyframes scrollLeft  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes scrollRight { from { transform: translateX(-50%); } to { transform: translateX(0); }    }
+
+.bg-poster {
+  flex-shrink: 0;
+  width: 90px;
+  height: 135px;
+  border-radius: 6px;
+  object-fit: cover;
+  opacity: 0.20;
+  filter: saturate(0.5);
+}
+
+/* ── LAYOUT ── */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 52px 0 28px;
+  text-align: center;
+}
+
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 11vw, 88px);
+  letter-spacing: 5px;
+  line-height: 1;
+  color: var(--text);
+  text-shadow: 0 0 60px rgba(240,120,32,0.35);
+}
+
+.logo span { color: var(--accent); }
+
+.tagline {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+/* ── SEARCH ── */
+.search-wrap {
+  margin: 32px 0 44px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  backdrop-filter: blur(10px);
+}
+
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(240,120,32,0.15); }
+
+.type-toggle {
+  display: flex;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.type-toggle button {
+  padding: 16px 18px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.type-toggle button.active { background: var(--accent); color: #fff; }
+
+.btn-search {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.btn-search:hover { background: var(--accent2); }
+.btn-search:active { transform: scale(0.97); }
+
+/* ── RESULTS ── */
+.results-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.result-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  backdrop-filter: blur(10px);
+}
+
+.result-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(240,120,32,0.25);
+}
+
+.result-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
+.result-card .card-info { padding: 10px 12px; }
+
+.result-card .card-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.result-card .card-year { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ── DETAIL ── */
+.detail { display: none; gap: 32px; margin-bottom: 60px; }
+.detail.visible { display: flex; }
+
+@media (max-width: 600px) {
+  .detail.visible { flex-direction: column; }
+  .search-wrap { flex-wrap: wrap; }
+  .type-toggle { order: -1; width: 100%; }
+  .type-toggle button { flex: 1; text-align: center; }
+}
+
+.detail-poster { flex-shrink: 0; width: 220px; }
+
+.detail-poster img {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  display: block;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+}
+
+.no-poster {
+  width: 100%;
+  aspect-ratio: 2/3;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.detail-info { flex: 1; }
+
+.detail-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(28px, 5vw, 46px);
+  letter-spacing: 2px;
+  line-height: 1.1;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 16px;
+  align-items: center;
+}
+
+.meta-tag {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rating { display: flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 600; font-size: 14px; }
+
+.detail-overview { color: #ccc; font-size: 14px; line-height: 1.75; margin-bottom: 28px; }
+
+.streaming-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.streaming-section { margin-bottom: 20px; }
+
+.streaming-section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.providers-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.provider:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(240,120,32,0.15); }
+.provider img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+
+.no-streaming {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.justwatch-credit { font-size: 11px; color: var(--muted); margin-top: 16px; }
+.justwatch-credit a { color: var(--accent); text-decoration: none; }
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+.state-msg { text-align: center; padding: 60px 20px; color: var(--muted); }
+.state-msg .icon { font-size: 48px; margin-bottom: 16px; }
+.state-msg p { font-size: 15px; }
+
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+footer {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+```
+
+  </style>
+</head>
+<body>
+
+<div id="bg-wall"></div>
+
+<div class="container">
+  <header>
+    <div class="logo">Wheret<span>Watch</span></div>
+    <p class="tagline">Descubra em qual streaming está seu filme ou série</p>
+  </header>
+
+  <div class="search-wrap">
+    <div class="type-toggle">
+      <button class="active" id="btn-movie" onclick="setType('movie')">🎬 Filme</button>
+      <button id="btn-tv" onclick="setType('tv')">📺 Série</button>
+    </div>
+    <input
+      class="search-input"
+      id="search-input"
+      type="text"
+      placeholder="Buscar título..."
+      onkeydown="if(event.key==='Enter') doSearch()"
+      autocomplete="off"
+    />
+    <button class="btn-search" onclick="doSearch()">Buscar</button>
+  </div>
+
+  <div id="main-content">
+    <div class="state-msg">
+      <div class="icon">🍿</div>
+      <p>Busque um filme ou série para ver onde assistir</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    Dados por <a href="https://www.themoviedb.org" target="_blank" style="color:var(--accent);text-decoration:none;">TMDB</a>
+    &amp; disponibilidade por <a href="https://www.justwatch.com" target="_blank" style="color:var(--accent);text-decoration:none;">JustWatch</a>
+  </div>
+</footer>
+
+<script>
+  const API_KEY = '621886dd876461c4982d99bceea10d05';
+  const BASE    = 'https://api.themoviedb.org/3';
+  const IMG     = 'https://image.tmdb.org/t/p/';
+  let mediaType   = 'movie';
+  let lastResults = null;
+
+  // ── BACKGROUND WALL ──────────────────────────────────────────
+  async function buildBgWall() {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`${BASE}/movie/popular?api_key=${API_KEY}&language=pt-BR&page=1`),
+        fetch(`${BASE}/tv/popular?api_key=${API_KEY}&language=pt-BR&page=1`)
+      ]);
+      const d1 = await r1.json();
+      const d2 = await r2.json();
+
+      let posters = [
+        ...(d1.results || []).filter(i => i.poster_path).map(i => i.poster_path),
+        ...(d2.results || []).filter(i => i.poster_path).map(i => i.poster_path)
+      ];
+
+      if (!posters.length) return;
+
+      // shuffle
+      for (let i = posters.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [posters[i], posters[j]] = [posters[j], posters[i]];
+      }
+
+      const wall     = document.getElementById('bg-wall');
+      const rowCount = 5;
+      const perRow   = Math.ceil(posters.length / rowCount);
+
+      for (let r = 0; r < rowCount; r++) {
+        const row = document.createElement('div');
+        row.className = 'bg-row';
+
+        const slice = [];
+        for (let i = 0; i < perRow; i++) {
+          slice.push(posters[(r * perRow + i) % posters.length]);
+        }
+
+        // duplicate for seamless infinite loop
+        [...slice, ...slice].forEach(path => {
+          const img      = document.createElement('img');
+          img.className  = 'bg-poster';
+          img.src        = `${IMG}w185${path}`;
+          img.loading    = 'lazy';
+          img.alt        = '';
+          img.draggable  = false;
+          row.appendChild(img);
+        });
+
+        wall.appendChild(row);
+      }
+    } catch(e) { /* background is decorative, fail silently */ }
+  }
+
+  buildBgWall();
+
+  // ── HELPERS ──────────────────────────────────────────────────
+  function setType(t) {
+    mediaType = t;
+    document.getElementById('btn-movie').classList.toggle('active', t === 'movie');
+    document.getElementById('btn-tv').classList.toggle('active', t === 'tv');
+  }
+
+  function setContent(html) {
+    const el = document.getElementById('main-content');
+    el.innerHTML = html;
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+  }
+
+  function loading() {
+    setContent('<div class="state-msg"><div class="spinner"></div><p>Buscando...</p></div>');
+  }
+
+  // ── SEARCH ───────────────────────────────────────────────────
+  async function doSearch() {
+    const query = document.getElementById('search-input').value.trim();
+    if (!query) return;
+    loading();
+    try {
+      const r    = await fetch(`${BASE}/search/${mediaType}?api_key=${API_KEY}&query=${encodeURIComponent(query)}&language=pt-BR`);
+      const data = await r.json();
+      if (!data.results || !data.results.length) {
+        setContent('<div class="state-msg"><div class="icon">😕</div><p>Nenhum resultado encontrado.</p></div>');
+        return;
+      }
+      renderList(data.results.slice(0, 12));
+    } catch(e) {
+      setContent('<div class="state-msg"><div class="icon">⚠️</div><p>Erro ao buscar. Tente novamente.</p></div>');
+    }
+  }
+
+  // ── LIST ─────────────────────────────────────────────────────
+  function renderList(items) {
+    const cards = items.map(item => {
+      const title  = item.title || item.name || 'Sem título';
+      const year   = (item.release_date || item.first_air_date || '').slice(0, 4);
+      const poster = item.poster_path
+        ? `<img src="${IMG}w342${item.poster_path}" alt="${title}" loading="lazy"/>`
+        : `<div style="aspect-ratio:2/3;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;">Sem imagem</div>`;
+      return `<div class="result-card" onclick="showDetail(${item.id})">
+        ${poster}
+        <div class="card-info">
+          <div class="card-title">${title}</div>
+          <div class="card-year">${year || '—'}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const html = `<div class="results-list">${cards}</div>`;
+    lastResults = html;
+    setContent(html);
+  }
+
+  // ── DETAIL ───────────────────────────────────────────────────
+  async function showDetail(id) {
+    loading();
+    try {
+      const [detRes, provRes] = await Promise.all([
+        fetch(`${BASE}/${mediaType}/${id}?api_key=${API_KEY}&language=pt-BR`),
+        fetch(`${BASE}/${mediaType}/${id}/watch/providers?api_key=${API_KEY}`)
+      ]);
+      renderDetail(await detRes.json(), (await provRes.json()).results || {});
+    } catch(e) {
+      setContent('<div class="state-msg"><div class="icon">⚠️</div><p>Erro ao carregar detalhes.</p></div>');
+    }
+  }
+
+  function renderDetail(d, providers) {
+    const title   = d.title || d.name || 'Sem título';
+    const year    = (d.release_date || d.first_air_date || '').slice(0, 4);
+    const rating  = d.vote_average ? d.vote_average.toFixed(1) : null;
+    const runtime = d.runtime ? `${d.runtime} min` : (d.episode_run_time?.[0] ? `${d.episode_run_time[0]} min/ep` : null);
+    const genres  = (d.genres || []).map(g => `<span class="meta-tag">${g.name}</span>`).join('');
+    const poster  = d.poster_path
+      ? `<img src="${IMG}w500${d.poster_path}" alt="${title}"/>`
+      : `<div class="no-poster">Sem imagem</div>`;
+
+    const region    = providers['BR'] || providers['PT'] || providers['US'];
+    const streaming = buildStreamingHTML(region);
+
+    const meta = [
+      year    ? `<span class="meta-tag">📅 ${year}</span>`   : '',
+      runtime ? `<span class="meta-tag">⏱ ${runtime}</span>` : '',
+      rating  ? `<span class="rating">⭐ ${rating}</span>`    : '',
+      genres
+    ].filter(Boolean).join('');
+
+    setContent(`
+      <button class="btn-back" onclick="backToResults()">← Voltar</button>
+      <div class="detail visible">
+        <div class="detail-poster">${poster}</div>
+        <div class="detail-info">
+          <div class="detail-title">${title}</div>
+          <div class="detail-meta">${meta}</div>
+          ${d.overview ? `<p class="detail-overview">${d.overview}</p>` : ''}
+          <div class="streaming-title">ONDE ASSISTIR</div>
+          ${streaming}
+          <p class="justwatch-credit">Disponibilidade via <a href="https://www.justwatch.com" target="_blank">JustWatch</a></p>
+        </div>
+      </div>`);
+  }
+
+  function buildStreamingHTML(region) {
+    if (!region) return `<div class="no-streaming">😔 Não encontramos disponibilidade de streaming no momento.</div>`;
+
+    const sections = [
+      { key: 'flatrate', label: '▶ Incluído na assinatura' },
+      { key: 'rent',     label: '💳 Aluguel' },
+      { key: 'buy',      label: '🛒 Compra' },
+      { key: 'free',     label: '🆓 Gratuito' },
+    ];
+
+    let html = '', found = false;
+    for (const s of sections) {
+      const list = region[s.key];
+      if (!list || !list.length) continue;
+      found = true;
+      html += `<div class="streaming-section">
+        <div class="streaming-section-label">${s.label}</div>
+        <div class="providers-grid">
+          ${list.map(p => `<div class="provider">
+            ${p.logo_path ? `<img src="${IMG}w92${p.logo_path}" alt="${p.provider_name}"/>` : ''}
+            ${p.provider_name}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    return found ? html : `<div class="no-streaming">😔 Não encontramos disponibilidade de streaming no momento.</div>`;
+  }
+
+  function backToResults() {
+    setContent(lastResults || '<div class="state-msg"><div class="icon">🍿</div><p>Busque um filme ou série para ver onde assistir</p></div>');
+  }
+</script>
+
+</body>
+</html>
